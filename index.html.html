@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--pink:#ff5fa2;--orange:#ff9f1c;--teal:#14c4b0;--purple:#8e6bff;--sky:#4cc9f0;--ink:#3b2a63;--cream:#fff7fc}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Fredoka','Baloo 2','Comic Sans MS',system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffe3f1,#e5f4ff 55%,#fff3c9);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px;overflow-x:hidden}
+.deco{position:fixed;inset:0;pointer-events:none;font-size:34px;opacity:.55;z-index:0}
+.deco span{position:absolute}
+main{position:relative;z-index:1;width:100%;max-width:640px;text-align:center}
+h1{font-size:clamp(30px,8vw,48px);margin:8px 0 4px;color:var(--purple);text-shadow:3px 3px 0 #fff}
+p.sub{font-size:clamp(18px,4.5vw,24px);margin:0 0 20px;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{font-family:inherit;cursor:pointer;border:0;color:#fff;font-weight:700;transition:transform .12s}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.op{aspect-ratio:1;border-radius:34px;font-size:clamp(64px,22vw,110px);box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.op:hover{transform:rotate(-3deg) scale(1.04)}
+.choice{display:block;width:100%;margin:12px 0;padding:18px;border-radius:30px;font-size:clamp(34px,10vw,52px);box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.choice small{display:block;font-size:clamp(15px,4vw,20px);font-weight:500;opacity:.95}
+.back{background:#fff;color:var(--ink);border-radius:20px;padding:10px 18px;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.12);margin-top:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.count{background:#fff;border-radius:20px;padding:8px 16px;font-weight:700;font-size:18px}
+.card{background:var(--cream);border:8px solid var(--c,var(--pink));border-radius:40px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;box-shadow:0 10px 0 rgba(0,0,0,.15);font-size:clamp(46px,14vw,84px);font-weight:700;line-height:1.1}
+.card .h{display:flex;gap:.28em;align-items:center;flex-wrap:wrap;justify-content:center}
+.card .q{color:var(--c,var(--pink))}
+.vert{display:inline-grid;grid-template-columns:auto auto;text-align:right;font-variant-numeric:tabular-nums;gap:0 .3em}
+.vert .r{display:contents}
+.vert .o{color:var(--c,var(--pink));text-align:left;align-self:center}
+.vert .n{text-align:right}
+.vert .line{grid-column:1/3;border-top:.08em solid var(--ink);margin:.1em 0;border-radius:4px}
+.ans{font-size:.8em;color:var(--teal);margin-top:.25em;min-height:1.1em}
+.row{display:flex;gap:12px;margin-top:18px}
+.row button{flex:1;padding:16px;border-radius:26px;font-size:clamp(20px,5.5vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.pop{animation:pop .35s}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}button{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true">
+<span style="left:6%;top:8%">⭐</span><span style="right:8%;top:12%">🌈</span><span style="left:10%;top:48%">🦄</span><span style="right:6%;top:55%">🌸</span><span style="left:8%;bottom:8%">🍭</span><span style="right:10%;bottom:6%">✨</span>
+</div>
+<main>
+ <section id="s1">
+  <h1>Hi Grutter Girls!</h1>
+  <p class="sub">Ready for some flashcards?<br>Pick a sign to play!</p>
+  <div class="grid">
+   <button class="op" data-op="+" style="background:var(--pink)" aria-label="Addition">+</button>
+   <button class="op" data-op="−" style="background:#3a86ff" aria-label="Subtraction">−</button>
+   <button class="op" data-op="×" style="background:var(--teal)" aria-label="Multiplication">×</button>
+   <button class="op" data-op="÷" style="background:var(--purple)" aria-label="Division">÷</button>
+  </div>
+ </section>
+
+ <section id="s2" hidden>
+  <h1 id="s2t">Pick your size</h1>
+  <p class="sub">How big should the numbers be?</p>
+  <div id="choices"></div>
+  <button class="back" id="back2">⬅ Back</button>
+ </section>
+
+ <section id="s3" hidden>
+  <div class="top"><button class="back" id="back3" style="margin:0">⬅ Back</button><div class="count" id="count">Card 1</div></div>
+  <div class="card" id="card" aria-live="polite"></div>
+  <div class="row">
+   <button id="show" style="background:var(--sky)">Show answer</button>
+   <button id="next" style="background:var(--pink)">Next card ➜</button>
+  </div>
+ </section>
+</main>
+<script>
+const COLORS=['#ff5fa2','#ff9f1c','#14c4b0','#8e6bff','#4cc9f0','#ff6b6b'];
+const OPCOL={'+':'#ff5fa2','−':'#ff9f1c','×':'#14c4b0','÷':'#8e6bff'};
+const OPTIONS={
+ '+':[['1s','Single digits','#ff5fa2'],['10s','Up to 2 digits','#ff9f1c'],['100s','Up to 3 digits','#8e6bff']],
+ '−':[['1s','Single digits','#3a86ff'],['10s','Up to 2 digits','#4cc9f0']],
+ '×':[['1s','Single digits','#14c4b0'],['10s','Up to 2 digits','#8e6bff']],
+ '÷':[['1s','Single digits','#8e6bff'],['10s','Up to 2 digits','#4cc9f0']]
+};
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[ri(0,a.length-1)];
+let op=null,level=null,n=0,shown=false,cur=null,lastColor=-1,lastVert=false;
+
+function show(id){['s1','s2','s3'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+
+function makeProblem(){
+ if(op==='÷'){
+  let d,q;
+  if(level==='1s'){d=ri(1,9);q=ri(0,9)}
+  else{
+   const big=[10,11,12,13,14,15,20,30,40,50,60,70,80,90],sm=[1,2,3,4,5,6,7,8,9];
+   if(Math.random()<.5){d=pick(big);q=pick(big.concat([0],sm))}
+   else{d=pick(big.concat(sm));q=pick(big)}
+  }
+  return{a:d*q,b:d,ans:q,vert:false};
+ }
+ let a,b,ans;
+ const vert=Math.random()<.5;
+ if(op==='+'){
+  if(level==='1s'){a=ri(0,9);b=ri(0,9)}
+  else if(level==='10s'){a=ri(10,99);b=ri(0,99)}
+  else{a=ri(100,999);b=ri(0,999)}
+  if(Math.random()<.5)[a,b]=[b,a];
+  ans=a+b;
+ }else if(op==='−'){
+  if(level==='1s'){a=ri(1,9);b=ri(0,a-1)}
+  else{a=ri(10,99);b=ri(0,a-1)}
+  ans=a-b;
+ }else{
+  if(level==='1s'){a=ri(0,9);b=ri(0,9)}
+  else{
+   const big=[10,11,12,13,14,15,20,30,40,50,60,70,80,90];
+   const any=big.concat([0,1,2,3,4,5,6,7,8,9]);
+   a=pick(big);b=pick(any);
+   if(Math.random()<.5)[a,b]=[b,a];
+  }
+  ans=a*b;
+ }
+ return{a,b,ans,vert};
+}
+
+function render(){
+ cur=makeProblem();shown=false;n++;
+ let ci;do{ci=ri(0,COLORS.length-1)}while(ci===lastColor);lastColor=ci;
+ const c=COLORS[ci];
+ const card=$('card');card.style.setProperty('--c',c);
+ const sym=op;
+ let html;
+ if(cur.vert){
+  html=`<div class="vert"><span class="o"></span><span class="n">${cur.a}</span><span class="o">${sym}</span><span class="n">${cur.b}</span><span class="line"></span></div>`;
+ }else{
+  html=`<div class="h"><span>${cur.a}</span><span class="q">${sym}</span><span>${cur.b}</span><span class="q">=</span><span class="q">?</span></div>`;
+ }
+ card.innerHTML=html+`<div class="ans" id="ans"></div>`;
+ card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+ $('count').textContent='Card '+n;
+ $('show').textContent='Show answer';
+}
+
+function showAnswer(){
+ if(shown)return;shown=true;
+ $('ans').textContent='= '+cur.ans+' 🎉';
+ $('show').textContent='Great job!';
+}
+
+document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+ op=b.dataset.op;
+ $('s2t').textContent=op==='+'?'Let’s add!':op==='−'?'Let’s subtract!':op==='×'?'Let’s multiply!':'Let’s divide!';
+ const box=$('choices');box.innerHTML='';
+ OPTIONS[op].forEach(([k,d,col])=>{
+  const e=document.createElement('button');e.className='choice';e.style.background=col;
+  e.innerHTML=`${k}<small>${d}</small>`;
+  e.onclick=()=>{level=k;n=0;show('s3');render()};
+  box.appendChild(e);
+ });
+ show('s2');
+});
+$('back2').onclick=()=>show('s1');
+$('back3').onclick=()=>show('s2');
+$('show').onclick=showAnswer;
+$('next').onclick=render;
+document.addEventListener('keydown',e=>{
+ if($('s3').hidden)return;
+ if(e.key==='ArrowRight'||e.key==='Enter')render();
+ if(e.key===' '){e.preventDefault();showAnswer()}
+});
+</script>
+</body>
+</html>
